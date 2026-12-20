@@ -1,4 +1,6 @@
 // Pestaña de espera: pide al hub que arranque el juego y salta a él cuando está listo.
+import { pintarBarra } from './barra.js';
+
 const id = location.pathname.split('/').pop();
 const $ = (s) => document.querySelector(s);
 
@@ -16,10 +18,12 @@ async function abrir() {
       if (!$('#logo').src) $('#logo').src = `/${j.logo}`;
       if (j.estado === 'abierta') return location.replace(j.url);
       if (j.estado === 'error') throw new Error(j.detalle);
+      pintarBarra($('#progreso'), j.progreso);
       $('#detalle').textContent = j.detalle || 'Abriendo…';
       await new Promise((ok) => setTimeout(ok, 400));
     }
   } catch (e) {
+    pintarBarra($('#progreso'), null);
     $('#detalle').textContent = 'No se ha podido abrir el juego';
     $('#error').textContent = e instanceof TypeError ? 'El hub se ha cerrado. Vuelve a abrir Jugar.bat.' : e.message;
     $('#error').hidden = $('#botones').hidden = false;

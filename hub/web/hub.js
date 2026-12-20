@@ -1,3 +1,5 @@
+import { pintarBarra } from './barra.js';
+
 const TEXTOS = { pendiente: 'En cola', preparando: 'Preparando…', lista: 'Jugar', arrancando: 'Arrancando…', abierta: 'Volver al juego', error: 'Reintentar' };
 const contenedor = document.querySelector('#juegos');
 const aviso = document.querySelector('#aviso');
@@ -9,6 +11,7 @@ function crear(j) {
   art.innerHTML = `
     <a target="juego-${j.id}" href="/abrir/${j.id}">
       <img alt=""><h2></h2><p class="descripcion"></p><span class="jugar"></span><small role="status"></small>
+      <div class="progreso" hidden><progress max="100" aria-label="Progreso"></progress><span></span></div>
     </a>
     <button class="cerrar" type="button" hidden>Cerrar juego</button>`;
   art.querySelector('img').src = `/${j.logo}`;
@@ -24,6 +27,7 @@ function crear(j) {
 }
 
 async function refrescar() {
+  let trabajando = false;
   try {
     const { juegos } = await (await fetch('/api/juegos')).json();
     aviso.hidden = true;
@@ -33,10 +37,19 @@ async function refrescar() {
       art.dataset.estado = j.estado;
       art.querySelector('.jugar').textContent = TEXTOS[j.estado];
       art.querySelector('small').textContent = j.estado === 'error' ? 'Algo ha fallado. Pulsa para verlo.' : j.detalle;
+      pintarBarra(art.querySelector('.progreso'), j.progreso);
+      trabajando ||= Boolean(j.progreso);
       art.title = j.version ? `Versión ${j.version}` : '';
       art.querySelector('.cerrar').hidden = !j.cerrable;
     }
   } catch { aviso.hidden = false; }
+  return trabajando;
 }
-refrescar();
-setInterval(refrescar, 1500);
+
+// Mientras se descarga algo se pregunta más a menudo, para que la barra avance fluida.
+(async () => {
+  for (;;) {
+    const trabajando = await refrescar();
+    await new Promise((ok) => setTimeout(ok, trabajando ? 300 : 1500));
+  }
+})();

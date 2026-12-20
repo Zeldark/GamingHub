@@ -28,6 +28,16 @@ h2 { margin: 12px 0 4px; font-size: 1.5em; line-height: 1.15; }
 [data-estado=pendiente] .jugar, [data-estado=preparando] .jugar, [data-estado=arrancando] .jugar { background: #51456f; color: var(--crema); }
 small { min-height: 1.5em; margin-top: 8px; font-size: .85em; color: var(--tenue); }
 .cerrar { position: absolute; top: 14px; right: 14px; font-size: .85em; background: #130d26e6; color: var(--crema); border: 2px solid #ffffff59; }
+.progreso { width: 100%; max-width: 420px; font-size: .85em; color: var(--tenue); }
+.progreso span { display: block; min-height: 1.4em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+progress { display: block; width: 100%; height: 12px; border: 0; border-radius: 99px; overflow: hidden; background: #ffffff2e; accent-color: var(--oro); appearance: none; }
+progress::-webkit-progress-bar { background: #ffffff2e; }
+progress::-webkit-progress-value { background: var(--oro); border-radius: 99px; transition: width .3s linear; }
+progress::-moz-progress-bar { background: var(--oro); }
+progress:indeterminate { background: linear-gradient(90deg, #ffffff2e 30%, var(--oro) 50%, #ffffff2e 70%) 0 / 200% 100%; animation: trabajando 1.4s linear infinite; }
+progress:indeterminate::-webkit-progress-bar { background: transparent; }
+progress:indeterminate::-moz-progress-bar { background: transparent; }
+@keyframes trabajando { from { background-position: 200% 0; } to { background-position: 0 0; } }
 button:focus-visible, #botones a:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
 #aviso { margin: 0; text-align: center; font-weight: 700; color: var(--oro); }
 .abriendo { align-items: center; justify-content: center; text-align: center; }
@@ -36,6 +46,6 @@ button:focus-visible, #botones a:focus-visible { outline: 3px solid var(--crema)
 pre { margin: 0; max-width: min(900px, 90vw); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; background: #0008; padding: 16px; border-radius: 12px; }
 #botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } article { min-height: 340px; } article img { max-height: 200px; } }
-@media (prefers-reduced-motion: reduce) { article > a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { article > a { transition: none; } progress:indeterminate { animation-duration: 6s; } }
 /* Este logo trae mucho margen transparente */
 article img[src*=mazmorra] { transform: scale(1.4); }

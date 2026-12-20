@@ -22,6 +22,7 @@ const juegos = JSON.parse(fs.readFileSync(path.join(AQUI, 'juegos.json'), 'utf8'
   estado: 'pendiente',
   detalle: '',
   aviso: '',
+  descarga: null, // { bajados, fraccion, inicio } mientras baja el ZIP
   version: null,
   url: null,
   proceso: null,
@@ -96,6 +97,70 @@ async function mover(de, a) {
   }
 }
 
+/** Tamaño de cada archivo del juego, o null si GitHub no lo dice (la barra sale entonces sin porcentaje). */
+async function tamanos(juego, sha) {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${juego.repo}/git/trees/${sha}?recursive=1`, { signal: AbortSignal.timeout(10000) });
+    const { tree, truncated } = await r.json();
+    return r.ok && !truncated ? new Map(tree.filter((f) => f.type === 'blob').map((f) => [f.path, f.size])) : null;
+  } catch { return null; }
+}
+
+/**
+ * Baja el ZIP midiendo el avance. GitHub no dice cuánto ocupa, así que se mira por qué archivo va:
+ * cada archivo del ZIP empieza con una cabecera "PK\x03\x04" que lleva su nombre.
+ */
+async function bajarZip(juego, sha) {
+  const porNombre = await tamanos(juego, sha);
+  const total = porNombre ? [...porNombre.values()].reduce((a, b) => a + b, 0) : 0;
+  const d = { bajados: 0, fraccion: total ? 0 : null, inicio: Date.now() };
+  juego.descarga = d;
+  try {
+    const r = await fetch(`https://codeload.github.com/${juego.repo}/zip/${sha}`);
+    if (!r.ok) throw new Error(`GitHub respondió ${r.status} al descargar ${juego.nombre}`);
+    const trozos = [];
+    let resto = Buffer.alloc(0); // final del trozo anterior, por si una cabecera queda partida
+    let hechos = 0;
+    let actual = 0;
+    for await (const trozo of r.body) {
+      trozos.push(trozo);
+      d.bajados += trozo.length;
+      if (!total) continue;
+      const datos = Buffer.concat([resto, trozo]);
+      let i = 0;
+      let pendiente = Math.max(0, datos.length - 3);
+      while ((i = datos.indexOf('PK\x03\x04', i, 'latin1')) !== -1) {
+        const fin = i + 30 + (i + 30 <= datos.length ? datos.readUInt16LE(i + 26) : 0);
+        if (i + 30 > datos.length || fin > datos.length) { pendiente = i; break; }
+        // El nombre lleva delante la carpeta del ZIP ("Juego-sha/").
+        const nombre = datos.toString('utf8', i + 30, fin).replace(/^[^/]*\//, '');
+        if (porNombre.has(nombre)) {
+          hechos += actual;
+          actual = porNombre.get(nombre);
+          porNombre.delete(nombre);
+        }
+        i += 4;
+      }
+      resto = datos.subarray(pendiente);
+      d.fraccion = Math.min(hechos / total, 0.99);
+    }
+    return Buffer.concat(trozos);
+  } finally { juego.descarga = null; }
+}
+
+/** "62 % · 18,4 de unos 30 MB · quedan 3 s" */
+function textoDescarga({ bajados, fraccion, inicio }) {
+  const mb = (n) => (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+  if (!fraccion) return `${mb(bajados)} MB`;
+  const partes = [`${Math.round(fraccion * 100)} %`, `${mb(bajados)} de unos ${Math.round(bajados / fraccion / 1e6)} MB`];
+  const pasados = (Date.now() - inicio) / 1000;
+  if (pasados > 1) {
+    const s = Math.ceil((pasados * (1 - fraccion)) / fraccion);
+    partes.push(s < 60 ? `quedan ${s} s` : `quedan ${Math.ceil(s / 60)} min`);
+  }
+  return partes.join(' · ');
+}
+
 /**
  * Descarga una versión y la deja instalada. Todo se hace en una carpeta aparte y solo se cambia
  * por la actual cuando está completa: si algo falla a medias, la versión anterior sigue intacta.
@@ -106,9 +171,8 @@ async function descargar(juego, sha) {
   fs.mkdirSync(tmp, { recursive: true });
 
   juego.detalle = versionLocal(juego.dir) ? 'Descargando la versión nueva…' : 'Descargando el juego…';
-  const r = await fetch(`https://codeload.github.com/${juego.repo}/zip/${sha}`);
-  if (!r.ok) throw new Error(`GitHub respondió ${r.status} al descargar ${juego.nombre}`);
-  fs.writeFileSync(path.join(tmp, 'juego.zip'), Buffer.from(await r.arrayBuffer()));
+  fs.writeFileSync(path.join(tmp, 'juego.zip'), await bajarZip(juego, sha));
+  juego.detalle = 'Descomprimiendo…';
   // El tar de Windows sabe abrir ZIP; el de Git no, por eso se usa la ruta completa.
   const tar = WINDOWS ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
   await ejecutar(tar, ['-xf', 'juego.zip'], { cwd: tmp });
@@ -274,6 +338,10 @@ const TIPOS = {
 const publico = (j) => ({
   id: j.id, nombre: j.nombre, descripcion: j.descripcion, fondo: j.fondo, logo: j.logo,
   estado: j.estado, detalle: j.detalle || j.aviso, version: j.version?.slice(0, 7), url: j.url, cerrable: Boolean(j.proceso),
+  // porcentaje null = trabajando, pero sin saber cuánto queda (instalar, compilar…)
+  progreso: j.estado === 'preparando' || j.estado === 'arrancando'
+    ? { porcentaje: j.descarga?.fraccion == null ? null : Math.round(j.descarga.fraccion * 100), texto: j.descarga ? textoDescarga(j.descarga) : '' }
+    : null,
 });
 
 const servidor = http.createServer((req, res) => {
