@@ -2,7 +2,7 @@
   {
     "id": "trivia",
     "nombre": "TriviaFriki",
-    "descripcion": "Trivia de videojuegos, anime, series y pelis, con música e imágenes.",
+    "descripcion": "Trivia de series, cine, anime y juegos",
     "carpeta": "TriviaFriki",
     "repo": "Zeldark/TriviaFriki",
     "puerto": 3000,
@@ -16,7 +16,7 @@
   {
     "id": "mazmorra",
     "nombre": "Nochevieja en la Mazmorra",
-    "descripcion": "Cartas cooperativas a contrarreloj. De 2 a 8 jugadores.",
+    "descripcion": "Cartas cooperativas a contrarreloj",
     "carpeta": "ZelkaFiveMin",
     "repo": "Zeldark/ZelkaFiveMin",
     "puerto": 3100,
@@ -29,7 +29,7 @@
   {
     "id": "swords",
     "nombre": "Caos en Nochevieja",
-    "descripcion": "Espadas y magia en 3D contra esqueletos. De 1 a 7 jugadores.",
+    "descripcion": "Aventura cooperativa en 3D",
     "carpeta": "ZelkaSwords",
     "repo": "Zeldark/ZelkaSwords",
     "puerto": 3200,

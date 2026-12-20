@@ -9,9 +9,9 @@ function crear(j) {
   const art = document.createElement('article');
   art.innerHTML = `
     <a target="juego-${j.id}" href="/abrir/${j.id}">
-      <h2></h2><div class="imagen"><img alt=""></div>
+      <div class="imagen"><img alt=""></div>
       <div class="panel">
-        <p class="descripcion"></p><span class="jugar"></span><small role="status"></small>
+        <h2></h2><p class="descripcion"></p><span class="jugar"></span><small role="status"></small>
         <div class="progreso" hidden><progress max="100" aria-label="Progreso"></progress><span></span></div>
       </div>
     </a>
