@@ -11,8 +11,7 @@
     "arranque": "server.js",
     "ruta": "/host",
     "marca": "<title>TriviaFriki",
-    "fondo": "portadas/trivia-fondo.jpg",
-    "logo": "portadas/trivia-logo.webp"
+    "imagen": "portadas/triviafriki.jpg"
   },
   {
     "id": "mazmorra",
@@ -25,8 +24,7 @@
     "compilar": true,
     "ruta": "/host",
     "marca": "<title>Hub de Nochevieja",
-    "fondo": "portadas/mazmorra-fondo.jpg",
-    "logo": "portadas/mazmorra-logo.png"
+    "imagen": "portadas/nochevieja-en-la-mazmorra.jpg"
   },
   {
     "id": "swords",
@@ -38,7 +36,6 @@
     "arranque": "server/index.js",
     "ruta": "/",
     "marca": "<title>Caos en Nochevieja",
-    "fondo": "portadas/swords-fondo.jpg",
-    "logo": "portadas/swords-logo.png"
+    "imagen": "portadas/caos-en-nochevieja.jpg"
   }
 ]

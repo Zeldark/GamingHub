@@ -15,7 +15,7 @@ async function abrir() {
       const { juegos } = await (await fetch('/api/juegos')).json();
       const j = juegos.find((x) => x.id === id);
       document.title = j.nombre;
-      if (!$('#logo').src) $('#logo').src = `/${j.logo}`;
+      if (!$('#imagen').src) $('#imagen').src = `/${j.imagen}`;
       if (j.estado === 'abierta') return location.replace(j.url);
       if (j.estado === 'error') throw new Error(j.detalle);
       pintarBarra($('#progreso'), j.progreso);

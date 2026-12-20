@@ -7,14 +7,16 @@ const tarjetas = new Map();
 
 function crear(j) {
   const art = document.createElement('article');
-  art.style.setProperty('--fondo', `url("/${j.fondo}")`);
   art.innerHTML = `
     <a target="juego-${j.id}" href="/abrir/${j.id}">
-      <img alt=""><h2></h2><p class="descripcion"></p><span class="jugar"></span><small role="status"></small>
-      <div class="progreso" hidden><progress max="100" aria-label="Progreso"></progress><span></span></div>
+      <h2></h2><div class="imagen"><img alt=""></div>
+      <div class="panel">
+        <p class="descripcion"></p><span class="jugar"></span><small role="status"></small>
+        <div class="progreso" hidden><progress max="100" aria-label="Progreso"></progress><span></span></div>
+      </div>
     </a>
     <button class="cerrar" type="button" hidden>Cerrar juego</button>`;
-  art.querySelector('img').src = `/${j.logo}`;
+  art.querySelector('img').src = `/${j.imagen}`;
   art.querySelector('h2').textContent = j.nombre;
   art.querySelector('.descripcion').textContent = j.descripcion;
   art.querySelector('.cerrar').onclick = async () => {

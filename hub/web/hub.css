@@ -6,27 +6,34 @@
 body {
   margin: 0; min-height: 100vh; padding: clamp(20px, 4vh, 56px) clamp(16px, 3vw, 64px);
   display: flex; flex-direction: column; gap: clamp(18px, 3.5vh, 44px);
-  background: var(--noche); color: var(--crema); font: 500 clamp(16px, 1.15vw, 24px)/1.4 Fredoka, system-ui, sans-serif;
+  background: var(--noche) url(/fondo.jpg) center bottom / cover fixed; color: var(--crema); font: 500 clamp(16px, 1.15vw, 24px)/1.4 Fredoka, system-ui, sans-serif;
 }
-h1 { margin: 0; text-align: center; font-size: clamp(32px, 3.6vw, 76px); line-height: 1.1; }
-main { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 40px); }
-article { position: relative; min-height: 440px; display: flex; }
+h1 { margin: 0; text-align: center; font-size: clamp(32px, 3.6vw, 76px); line-height: 1.1; text-shadow: 0 3px 12px #000c; }
+/* El ancho de las tarjetas también depende del alto, para que todo quepa sin desplazarse. */
+main {
+  flex: 1; display: grid; align-content: center; justify-content: center; gap: clamp(16px, 2vw, 40px);
+  grid-template-columns: repeat(3, minmax(0, max(280px, calc((100vh - 370px) * 1.135))));
+}
+article { position: relative; display: flex; }
 article > a {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: clamp(16px, 1.6vw, 32px); border-radius: 22px; overflow: hidden; color: inherit; text-decoration: none;
-  background: linear-gradient(transparent 35%, #130d26f2 72%), var(--fondo) center / cover;
-  border: 3px solid #ffffff26; transition: transform .18s, border-color .18s;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center;
+  border-radius: 22px; overflow: hidden; color: inherit; text-decoration: none; background: var(--noche);
+  border: 3px solid #ffffff33; box-shadow: 0 14px 34px #0009; transition: transform .18s, border-color .18s;
 }
 article > a:hover, article > a:focus-visible { transform: translateY(-6px); border-color: var(--oro); outline: none; }
-article img { flex: 1; min-height: 0; width: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px #000a); }
-h2 { margin: 12px 0 4px; font-size: 1.5em; line-height: 1.15; }
-.descripcion { margin: 0 0 16px; max-width: 32ch; text-wrap: balance; }
+/* El título ya está en la imagen: este es solo para lectores de pantalla. */
+h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.imagen { aspect-ratio: 1090 / 960; overflow: hidden; }
+/* Ampliación mínima para esconder el filo claro que traen las imágenes. */
+.imagen img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); }
+.panel { flex: 1; min-height: 204px; display: flex; flex-direction: column; align-items: center; padding: 14px 20px 10px; }
+.descripcion { margin: 0 0 12px; max-width: 34ch; text-wrap: balance; }
 .jugar, button, #botones a {
   font: 700 1.15em Fredoka, system-ui, sans-serif; color: #2b1600; background: var(--oro);
   border: 0; border-radius: 999px; padding: .5em 1.6em; cursor: pointer; text-decoration: none;
 }
 [data-estado=pendiente] .jugar, [data-estado=preparando] .jugar, [data-estado=arrancando] .jugar { background: #51456f; color: var(--crema); }
-small { min-height: 1.5em; margin-top: 8px; font-size: .85em; color: var(--tenue); }
+small { margin-top: 6px; font-size: .85em; color: var(--tenue); }
 .cerrar { position: absolute; top: 14px; right: 14px; font-size: .85em; background: #130d26e6; color: var(--crema); border: 2px solid #ffffff59; }
 .progreso { width: 100%; max-width: 420px; font-size: .85em; color: var(--tenue); }
 .progreso span { display: block; min-height: 1.4em; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -41,11 +48,9 @@ progress:indeterminate::-moz-progress-bar { background: transparent; }
 button:focus-visible, #botones a:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
 #aviso { margin: 0; text-align: center; font-weight: 700; color: var(--oro); }
 .abriendo { align-items: center; justify-content: center; text-align: center; }
-.abriendo img { width: min(560px, 80vw); max-height: 45vh; object-fit: contain; }
+.abriendo img { max-width: 80vw; height: 45vh; object-fit: contain; clip-path: inset(3px round 22px); }
 .abriendo p { margin: 0; font-size: 1.5em; }
 pre { margin: 0; max-width: min(900px, 90vw); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; background: #0008; padding: 16px; border-radius: 12px; }
 #botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } article { min-height: 340px; } article img { max-height: 200px; } }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 420px); } .panel { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { article > a { transition: none; } progress:indeterminate { animation-duration: 6s; } }
-/* Este logo trae mucho margen transparente */
-article img[src*=mazmorra] { transform: scale(1.4); }

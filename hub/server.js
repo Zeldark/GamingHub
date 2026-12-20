@@ -151,7 +151,8 @@ async function bajarZip(juego, sha) {
 /** "62 % · 18,4 de unos 30 MB · quedan 3 s" */
 function textoDescarga({ bajados, fraccion, inicio }) {
   const mb = (n) => (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 });
-  if (!fraccion) return `${mb(bajados)} MB`;
+  // Con muy poco descargado el cálculo sale disparatado: hasta el 5 % solo se enseña lo bajado.
+  if (!fraccion || fraccion < 0.05) return `${mb(bajados)} MB`;
   const partes = [`${Math.round(fraccion * 100)} %`, `${mb(bajados)} de unos ${Math.round(bajados / fraccion / 1e6)} MB`];
   const pasados = (Date.now() - inicio) / 1000;
   if (pasados > 1) {
@@ -336,7 +337,7 @@ const TIPOS = {
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
 const publico = (j) => ({
-  id: j.id, nombre: j.nombre, descripcion: j.descripcion, fondo: j.fondo, logo: j.logo,
+  id: j.id, nombre: j.nombre, descripcion: j.descripcion, imagen: j.imagen,
   estado: j.estado, detalle: j.detalle || j.aviso, version: j.version?.slice(0, 7), url: j.url, cerrable: Boolean(j.proceso),
   // porcentaje null = trabajando, pero sin saber cuánto queda (instalar, compilar…)
   progreso: j.estado === 'preparando' || j.estado === 'arrancando'
