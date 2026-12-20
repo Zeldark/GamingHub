@@ -1,0 +1,44 @@
+[
+  {
+    "id": "trivia",
+    "nombre": "TriviaFriki",
+    "descripcion": "Trivia de videojuegos, anime, series y pelis, con música e imágenes.",
+    "carpeta": "TriviaFriki",
+    "repo": "Zeldark/TriviaFriki",
+    "puerto": 3000,
+    "puertoFijo": true,
+    "conservar": ["historial.json"],
+    "arranque": "server.js",
+    "ruta": "/host",
+    "marca": "<title>TriviaFriki",
+    "fondo": "portadas/trivia-fondo.jpg",
+    "logo": "portadas/trivia-logo.webp"
+  },
+  {
+    "id": "mazmorra",
+    "nombre": "Nochevieja en la Mazmorra",
+    "descripcion": "Cartas cooperativas a contrarreloj. De 2 a 8 jugadores.",
+    "carpeta": "ZelkaFiveMin",
+    "repo": "Zeldark/ZelkaFiveMin",
+    "puerto": 3100,
+    "arranque": "server/index.js",
+    "compilar": true,
+    "ruta": "/host",
+    "marca": "<title>Hub de Nochevieja",
+    "fondo": "portadas/mazmorra-fondo.jpg",
+    "logo": "portadas/mazmorra-logo.png"
+  },
+  {
+    "id": "swords",
+    "nombre": "Caos en Nochevieja",
+    "descripcion": "Espadas y magia en 3D contra esqueletos. De 1 a 7 jugadores.",
+    "carpeta": "ZelkaSwords",
+    "repo": "Zeldark/ZelkaSwords",
+    "puerto": 3200,
+    "arranque": "server/index.js",
+    "ruta": "/",
+    "marca": "<title>Caos en Nochevieja",
+    "fondo": "portadas/swords-fondo.jpg",
+    "logo": "portadas/swords-logo.png"
+  }
+]

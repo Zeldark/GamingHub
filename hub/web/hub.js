@@ -1,0 +1,42 @@
+const TEXTOS = { pendiente: 'En cola', preparando: 'Preparando…', lista: 'Jugar', arrancando: 'Arrancando…', abierta: 'Volver al juego', error: 'Reintentar' };
+const contenedor = document.querySelector('#juegos');
+const aviso = document.querySelector('#aviso');
+const tarjetas = new Map();
+
+function crear(j) {
+  const art = document.createElement('article');
+  art.style.setProperty('--fondo', `url("/${j.fondo}")`);
+  art.innerHTML = `
+    <a target="juego-${j.id}" href="/abrir/${j.id}">
+      <img alt=""><h2></h2><p class="descripcion"></p><span class="jugar"></span><small role="status"></small>
+    </a>
+    <button class="cerrar" type="button" hidden>Cerrar juego</button>`;
+  art.querySelector('img').src = `/${j.logo}`;
+  art.querySelector('h2').textContent = j.nombre;
+  art.querySelector('.descripcion').textContent = j.descripcion;
+  art.querySelector('.cerrar').onclick = async () => {
+    if (!confirm(`¿Cerrar ${j.nombre}? Se corta la partida en curso.`)) return;
+    await fetch(`/api/cerrar/${j.id}`, { method: 'POST', headers: { 'x-hub': '1' } });
+    refrescar();
+  };
+  contenedor.append(art);
+  return art;
+}
+
+async function refrescar() {
+  try {
+    const { juegos } = await (await fetch('/api/juegos')).json();
+    aviso.hidden = true;
+    for (const j of juegos) {
+      if (!tarjetas.has(j.id)) tarjetas.set(j.id, crear(j));
+      const art = tarjetas.get(j.id);
+      art.dataset.estado = j.estado;
+      art.querySelector('.jugar').textContent = TEXTOS[j.estado];
+      art.querySelector('small').textContent = j.estado === 'error' ? 'Algo ha fallado. Pulsa para verlo.' : j.detalle;
+      art.title = j.version ? `Versión ${j.version}` : '';
+      art.querySelector('.cerrar').hidden = !j.cerrable;
+    }
+  } catch { aviso.hidden = false; }
+}
+refrescar();
+setInterval(refrescar, 1500);

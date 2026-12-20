@@ -1,0 +1,5 @@
+node_modules/
+# Los juegos los descarga el hub al arrancar
+games/
+.DS_Store
+*.log

@@ -1,0 +1,41 @@
+@font-face { font-family: Fredoka; font-weight: 500; src: url(/fuentes/fredoka-latin-500-normal.woff2); }
+@font-face { font-family: Fredoka; font-weight: 700; src: url(/fuentes/fredoka-latin-700-normal.woff2); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { --noche: #130d26; --oro: #ffc933; --crema: #fff6df; --tenue: #c9bfe0; }
+body {
+  margin: 0; min-height: 100vh; padding: clamp(20px, 4vh, 56px) clamp(16px, 3vw, 64px);
+  display: flex; flex-direction: column; gap: clamp(18px, 3.5vh, 44px);
+  background: var(--noche); color: var(--crema); font: 500 clamp(16px, 1.15vw, 24px)/1.4 Fredoka, system-ui, sans-serif;
+}
+h1 { margin: 0; text-align: center; font-size: clamp(32px, 3.6vw, 76px); line-height: 1.1; }
+main { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 40px); }
+article { position: relative; min-height: 440px; display: flex; }
+article > a {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(16px, 1.6vw, 32px); border-radius: 22px; overflow: hidden; color: inherit; text-decoration: none;
+  background: linear-gradient(transparent 35%, #130d26f2 72%), var(--fondo) center / cover;
+  border: 3px solid #ffffff26; transition: transform .18s, border-color .18s;
+}
+article > a:hover, article > a:focus-visible { transform: translateY(-6px); border-color: var(--oro); outline: none; }
+article img { flex: 1; min-height: 0; width: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px #000a); }
+h2 { margin: 12px 0 4px; font-size: 1.5em; line-height: 1.15; }
+.descripcion { margin: 0 0 16px; max-width: 32ch; text-wrap: balance; }
+.jugar, button, #botones a {
+  font: 700 1.15em Fredoka, system-ui, sans-serif; color: #2b1600; background: var(--oro);
+  border: 0; border-radius: 999px; padding: .5em 1.6em; cursor: pointer; text-decoration: none;
+}
+[data-estado=pendiente] .jugar, [data-estado=preparando] .jugar, [data-estado=arrancando] .jugar { background: #51456f; color: var(--crema); }
+small { min-height: 1.5em; margin-top: 8px; font-size: .85em; color: var(--tenue); }
+.cerrar { position: absolute; top: 14px; right: 14px; font-size: .85em; background: #130d26e6; color: var(--crema); border: 2px solid #ffffff59; }
+button:focus-visible, #botones a:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
+#aviso { margin: 0; text-align: center; font-weight: 700; color: var(--oro); }
+.abriendo { align-items: center; justify-content: center; text-align: center; }
+.abriendo img { width: min(560px, 80vw); max-height: 45vh; object-fit: contain; }
+.abriendo p { margin: 0; font-size: 1.5em; }
+pre { margin: 0; max-width: min(900px, 90vw); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; background: #0008; padding: 16px; border-radius: 12px; }
+#botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } article { min-height: 340px; } article img { max-height: 200px; } }
+@media (prefers-reduced-motion: reduce) { article > a { transition: none; } }
+/* Este logo trae mucho margen transparente */
+article img[src*=mazmorra] { transform: scale(1.4); }
