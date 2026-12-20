@@ -55,11 +55,13 @@ function ejecutar(comando, args, opciones = {}) {
 // En Windows npm es un .cmd y necesita shell; los argumentos son siempre fijos.
 const npm = (orden, cwd) => ejecutar(`npm ${orden}`, [], { cwd, shell: true });
 
-const puertoLibre = (puerto) => new Promise((ok) => {
+const sePuedeUsar = (puerto, host) => new Promise((ok) => {
   const s = net.createServer();
   s.once('error', () => ok(false));
-  s.listen(puerto, () => s.close(() => ok(true)));
+  s.listen(puerto, host, () => s.close(() => ok(true)));
 });
+// Windows deja que dos programas compartan puerto si uno usa IPv4 y el otro IPv6: se miran los dos.
+const puertoLibre = async (puerto) => (await sePuedeUsar(puerto, '0.0.0.0')) && (await sePuedeUsar(puerto));
 
 /** ¿Responde en ese puerto la pantalla principal de este juego? */
 async function responde(juego, puerto) {
