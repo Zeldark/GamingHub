@@ -55,6 +55,11 @@ progress:indeterminate::-webkit-progress-bar { background: transparent; }
 progress:indeterminate::-moz-progress-bar { background: transparent; }
 @keyframes trabajando { from { background-position: 200% 0; } to { background-position: 0 0; } }
 button:focus-visible, #botones a:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
+#musica {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 1;
+  width: 52px; height: 52px; padding: 0; font-size: 24px; line-height: 1;
+  background: #170b2ee6; color: var(--crema); border: 2px solid #7d62ab;
+}
 #wifi { margin: auto 0 0; text-align: center; font-size: .85em; color: var(--tenue); }
 #wifi strong { color: var(--crema); user-select: all; -webkit-user-select: all; }
 #aviso { margin: 0; text-align: center; font-weight: 700; color: var(--oro); }

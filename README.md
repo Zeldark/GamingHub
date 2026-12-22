@@ -27,6 +27,10 @@ Cada vez que abres `Jugar.bat`, el hub compara la versión que tienes de cada ju
 
 No edites nada dentro de `games/`: se reemplaza al actualizar. Cada juego se sigue desarrollando en su propio repositorio.
 
+## Música
+
+La música del hub es *Wintery loop*, de Emma_MA ([OpenGameArt](https://opengameart.org/content/wintery-loop), licencia CC0), la misma del menú de Caos en Nochevieja. Para cambiarla, sustituye `hub/web/musica/lobby.mp3`. El botón 🔊 de arriba a la derecha la quita y la pone.
+
 ## Si algo falla
 
 - **TriviaFriki dice que el puerto 3000 está ocupado**: hay otro juego abierto con su propio `.bat`. Ciérralo y reintenta. Trivia siempre usa el 3000 porque Spotify solo acepta esa dirección.
