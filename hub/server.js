@@ -2,6 +2,7 @@
 // Sin dependencias: solo Node.js. Los juegos se definen en juegos.json.
 import http from 'node:http';
 import net from 'node:net';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -249,9 +250,12 @@ function fallo(juego, e) {
 
 // ---------- Abrir y cerrar ----------
 
-function abrir(juego) {
-  if (juego.estado === 'abierta') return;
+/** enPC: además de arrancarlo, abre el juego en el navegador del PC (si lo pide un móvil). */
+function abrir(juego, enPC = false) {
+  const mostrar = () => { if (enPC && juego.url) abrirNavegador(juego.url, true); };
+  if (juego.estado === 'abierta') return mostrar();
   juego.apertura ??= arrancar(juego)
+    .then(mostrar)
     .catch((e) => { if (juego.estado !== 'error') fallo(juego, e); })
     .finally(() => { juego.apertura = null; });
 }
@@ -338,9 +342,29 @@ const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
-const publico = (j) => ({
+/** IPs de la wifi o red de casa de este PC (las de máquinas virtuales al final). */
+const VIRTUALES = /vethernet|virtualbox|vmware|wsl|hyper-v|docker|vbox|loopback|tailscale|zerotier|hamachi/i;
+function ipsLocales() {
+  const nota = (nombre, ip) => (VIRTUALES.test(nombre) ? 100 : 0) + (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
+  return Object.entries(os.networkInterfaces())
+    .flatMap(([nombre, lista]) => (lista ?? [])
+      .filter((i) => i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.'))
+      .map((i) => ({ nombre, ip: i.address })))
+    .sort((a, b) => nota(a.nombre, a.ip) - nota(b.nombre, b.ip))
+    .map((i) => i.ip);
+}
+let puertoHub = PUERTO_HUB;
+const esteEquipo = (ip = '') => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip);
+
+/**
+ * Lo que ve cada navegador de un juego. "fuera" es un móvil o iPad de la wifi: le damos la dirección
+ * del juego con la IP del PC en vez de 127.0.0.1, salvo los juegos que solo se abren en el propio PC.
+ */
+const publico = (j, fuera = null) => ({
   id: j.id, nombre: j.nombre, descripcion: j.descripcion, imagen: j.imagen,
-  estado: j.estado, detalle: j.detalle || j.aviso, version: j.version?.slice(0, 7), url: j.url, cerrable: Boolean(j.proceso),
+  estado: j.estado, detalle: j.detalle || j.aviso, version: j.version?.slice(0, 7), cerrable: Boolean(j.proceso),
+  soloPC: Boolean(fuera && j.soloPC),
+  url: !j.url ? null : !fuera ? j.url : j.soloPC ? null : j.url.replace('127.0.0.1', fuera),
   // porcentaje null = trabajando, pero sin saber cuánto queda (instalar, compilar…)
   progreso: j.estado === 'preparando' || j.estado === 'arrancando'
     ? { porcentaje: j.descarga?.fraccion == null ? null : Math.round(j.descarga.fraccion * 100), texto: j.descarga ? textoDescarga(j.descarga) : '' }
@@ -352,11 +376,18 @@ const servidor = http.createServer((req, res) => {
     res.writeHead(codigo, { 'content-type': TIPOS['.html'].replace('text/html', 'application/json'), 'cache-control': 'no-store' });
     res.end(JSON.stringify(datos));
   };
-  // Esta web arranca programas: solo se atiende al propio PC.
-  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) return json(403, { error: 'Solo desde este PC' });
+  // Esta web arranca programas: solo responde a su propia dirección (el PC o su IP en la wifi).
+  // Así otra página de internet no puede usarla aunque el navegador esté en la misma red.
+  const nombre = (req.headers.host || '').replace(/:\d+$/, '');
+  if (!['localhost', '127.0.0.1', ...ipsLocales()].includes(nombre)) return json(403, { error: 'Dirección no permitida' });
+  const fuera = esteEquipo(req.socket.remoteAddress) ? null : nombre;
+  const verJuego = (j) => publico(j, fuera);
 
   const ruta = new URL(req.url, 'http://hub').pathname;
-  if (ruta === '/api/juegos') return json(200, { hub: 'GamingHub', juegos: juegos.map(publico) });
+  if (ruta === '/api/juegos') {
+    const ip = ipsLocales()[0];
+    return json(200, { hub: 'GamingHub', wifi: !fuera && ip ? `http://${ip}:${puertoHub}` : null, juegos: juegos.map(verJuego) });
+  }
 
   const accion = ruta.match(/^\/api\/(abrir|cerrar)\/([a-z]+)$/);
   if (accion) {
@@ -364,8 +395,10 @@ const servidor = http.createServer((req, res) => {
     if (req.method !== 'POST' || !req.headers['x-hub']) return json(403, { error: 'No permitido' });
     const juego = juegos.find((j) => j.id === accion[2]);
     if (!juego) return json(404, { error: 'No existe ese juego' });
-    (accion[1] === 'abrir' ? abrir : cerrar)(juego);
-    return json(200, publico(juego));
+    if (accion[1] === 'cerrar') cerrar(juego);
+    // Desde el móvil, los juegos que solo funcionan en el PC se abren en la pantalla del PC.
+    else abrir(juego, Boolean(fuera && juego.soloPC));
+    return json(200, verJuego(juego));
   }
 
   const pedido = ruta === '/' ? 'index.html' : /^\/abrir\/[a-z]+$/.test(ruta) ? 'abrir.html' : ruta.slice(1);
@@ -378,15 +411,15 @@ const servidor = http.createServer((req, res) => {
   });
 });
 
-function abrirNavegador(url) {
-  if (process.env.ABRIR !== '1') return;
+function abrirNavegador(url, siempre = false) {
+  if (process.env.ABRIR !== '1' && !siempre) return;
   const [cmd, args] = WINDOWS ? ['cmd', ['/c', 'start', '', url]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
   spawn(cmd, args, { stdio: 'ignore' }).on('error', () => console.log(`  Abre ${url} en el navegador.`));
 }
 
 const escuchar = (puerto) => new Promise((ok, mal) => {
   servidor.once('error', mal);
-  servidor.listen(puerto, '127.0.0.1', () => { servidor.off('error', mal); ok(); });
+  servidor.listen(puerto, '0.0.0.0', () => { servidor.off('error', mal); ok(); });
 });
 
 async function iniciar() {
@@ -402,8 +435,10 @@ async function iniciar() {
       puerto++;
     }
   }
+  puertoHub = puerto;
   const url = `http://127.0.0.1:${puerto}`;
   console.log(`\n  Hub listo: ${url}`);
+  for (const ip of ipsLocales().slice(0, 1)) console.log(`  Desde el movil o el iPad (misma wifi): http://${ip}:${puerto}`);
   console.log('  No cierres esta ventana mientras jugais: al cerrarla se cierran los juegos.\n');
   abrirNavegador(url);
   setInterval(() => revisarExternos().catch(() => {}), 5000);

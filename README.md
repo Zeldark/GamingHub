@@ -15,6 +15,10 @@ Los tres juegos de Nochevieja en una sola web: doble clic en **`Jugar.bat`**, el
 3. Doble clic en **`Jugar.bat`**. La primera vez descarga e instala los tres juegos (hace falta internet).
 4. Pulsa un juego. Se abre en otra pestaña con su QR para los móviles, que tienen que estar en la misma wifi.
 
+En Mac, en vez de `Jugar.bat` usa **`Jugar.command`** (clic derecho → **Abrir** la primera vez).
+
+**Desde el iPhone, el iPad o el móvil**: con el hub abierto en el PC, entra desde Safari en la dirección que sale abajo en la pantalla del hub (algo como `http://192.168.1.51:4000`), en la misma wifi. Puedes elegir juego desde ahí. TriviaFriki se abre siempre en la pantalla del PC, porque su pantalla principal y Spotify solo funcionan en el propio PC.
+
 No cierres la ventana negra mientras jugáis: al cerrarla se cierran también los juegos.
 
 ## Siempre la última versión
@@ -30,7 +34,7 @@ No edites nada dentro de `games/`: se reemplaza al actualizar. Cada juego se sig
 
 ## Cómo está hecho
 
-- `hub/server.js`: servidor sin dependencias. Descarga, instala, arranca y cierra los juegos. Solo atiende al propio PC.
+- `hub/server.js`: servidor sin dependencias. Descarga, instala, arranca y cierra los juegos. Atiende al PC y a los móviles de la misma wifi.
 - `hub/juegos.json`: lista de juegos (repositorio, puerto, archivo de arranque, imágenes). Para añadir otro, una entrada más.
 - `hub/web/`: la página.
 - `games/`: los juegos descargados (no se suben a este repositorio).

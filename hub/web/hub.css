@@ -2,17 +2,23 @@
 @font-face { font-family: Fredoka; font-weight: 700; src: url(/fuentes/fredoka-latin-700-normal.woff2); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Fondo en una capa fija aparte: Safari en iPhone y iPad no admite "background-attachment: fixed". */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(/fondo.jpg) center bottom / cover; }
 :root { --noche: #130d26; --oro: #ffc933; --crema: #fff6df; --tenue: #c9bfe0; }
 body {
-  margin: 0; min-height: 100vh; padding: clamp(20px, 4vh, 56px) clamp(16px, 3vw, 64px);
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  /* env(): deja libre la muesca y la barra de inicio del iPhone */
+  padding: max(clamp(20px, 4vh, 56px), env(safe-area-inset-top)) max(clamp(16px, 3vw, 64px), env(safe-area-inset-right))
+    max(clamp(20px, 4vh, 56px), env(safe-area-inset-bottom)) max(clamp(16px, 3vw, 64px), env(safe-area-inset-left));
   display: flex; flex-direction: column; gap: clamp(18px, 3.5vh, 44px);
-  background: var(--noche) url(/fondo.jpg) center bottom / cover fixed; color: var(--crema); font: 500 clamp(16px, 1.15vw, 24px)/1.4 Fredoka, system-ui, sans-serif;
+  background: var(--noche); color: var(--crema); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; font: 500 clamp(16px, 1.15vw, 24px)/1.4 Fredoka, system-ui, sans-serif;
 }
 h1 { margin: 0; text-align: center; font-size: clamp(32px, 3.6vw, 76px); line-height: 1.1; text-shadow: 0 3px 12px #000c; }
 /* Las tarjetas dejan ver el fondo a los lados y abajo. También se encogen si la pantalla es baja. */
 main {
   display: grid; justify-content: center; gap: 1.6vw; margin-top: 2vh;
   grid-template-columns: repeat(3, max(270px, min(24.8vw, calc((100vh - 400px) * 1.135))));
+  grid-template-columns: repeat(3, max(270px, min(24.8vw, calc((100svh - 400px) * 1.135))));
 }
 article { position: relative; display: flex; }
 article > a {
@@ -49,9 +55,11 @@ progress:indeterminate::-webkit-progress-bar { background: transparent; }
 progress:indeterminate::-moz-progress-bar { background: transparent; }
 @keyframes trabajando { from { background-position: 200% 0; } to { background-position: 0 0; } }
 button:focus-visible, #botones a:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
+#wifi { margin: auto 0 0; text-align: center; font-size: .85em; color: var(--tenue); }
+#wifi strong { color: var(--crema); user-select: all; -webkit-user-select: all; }
 #aviso { margin: 0; text-align: center; font-weight: 700; color: var(--oro); }
 .abriendo { align-items: center; justify-content: center; text-align: center; }
-.abriendo img { max-width: 80vw; height: 45vh; object-fit: contain; clip-path: inset(3px round 22px); }
+.abriendo img { max-width: 80vw; height: 45vh; object-fit: contain; clip-path: inset(1.2% round 22px); }
 .abriendo p { margin: 0; font-size: 1.5em; }
 pre { margin: 0; max-width: min(900px, 90vw); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; background: #0008; padding: 16px; border-radius: 12px; }
 #botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }

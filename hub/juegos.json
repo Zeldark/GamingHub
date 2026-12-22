@@ -7,6 +7,7 @@
     "repo": "Zeldark/TriviaFriki",
     "puerto": 3000,
     "puertoFijo": true,
+    "soloPC": true,
     "conservar": ["historial.json"],
     "arranque": "server.js",
     "ruta": "/host",

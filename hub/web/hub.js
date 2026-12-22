@@ -3,6 +3,7 @@ import { pintarBarra } from './barra.js';
 const TEXTOS = { pendiente: 'En cola', preparando: 'Preparando…', lista: 'Jugar', arrancando: 'Arrancando…', abierta: 'Volver al juego', error: 'Reintentar' };
 const contenedor = document.querySelector('#juegos');
 const aviso = document.querySelector('#aviso');
+const pie = document.querySelector('#wifi');
 const tarjetas = new Map();
 
 function crear(j) {
@@ -31,14 +32,17 @@ function crear(j) {
 async function refrescar() {
   let trabajando = false;
   try {
-    const { juegos } = await (await fetch('/api/juegos')).json();
+    const { juegos, wifi } = await (await fetch('/api/juegos')).json();
     aviso.hidden = true;
+    pie.hidden = !wifi;
+    if (wifi) pie.querySelector('strong').textContent = wifi;
     for (const j of juegos) {
       if (!tarjetas.has(j.id)) tarjetas.set(j.id, crear(j));
       const art = tarjetas.get(j.id);
       art.dataset.estado = j.estado;
       art.querySelector('.jugar').textContent = TEXTOS[j.estado];
-      art.querySelector('small').textContent = j.estado === 'error' ? 'Algo ha fallado. Pulsa para verlo.' : j.detalle;
+      art.querySelector('small').textContent = j.estado === 'error' ? 'Algo ha fallado. Pulsa para verlo.'
+        : j.detalle || (j.soloPC ? 'Se abre en la pantalla del PC' : '');
       pintarBarra(art.querySelector('.progreso'), j.progreso);
       trabajando ||= Boolean(j.progreso);
       art.title = j.version ? `Versión ${j.version}` : '';

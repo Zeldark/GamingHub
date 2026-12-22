@@ -6,6 +6,7 @@ const $ = (s) => document.querySelector(s);
 
 async function abrir() {
   $('#error').hidden = $('#botones').hidden = true;
+  $('#reintentar').hidden = false;
   $('#detalle').textContent = 'Abriendo…';
   try {
     const r = await fetch(`/api/abrir/${id}`, { method: 'POST', headers: { 'x-hub': '1' } });
@@ -16,6 +17,13 @@ async function abrir() {
       const j = juegos.find((x) => x.id === id);
       document.title = j.nombre;
       if (!$('#imagen').src) $('#imagen').src = `/${j.imagen}`;
+      if (j.estado === 'abierta' && j.soloPC) {
+        pintarBarra($('#progreso'), null);
+        $('#detalle').textContent = '¡Listo! Está abierto en la pantalla del PC.';
+        $('#botones').hidden = false;
+        $('#reintentar').hidden = true;
+        return;
+      }
       if (j.estado === 'abierta') return location.replace(j.url);
       if (j.estado === 'error') throw new Error(j.detalle);
       pintarBarra($('#progreso'), j.progreso);
@@ -25,7 +33,7 @@ async function abrir() {
   } catch (e) {
     pintarBarra($('#progreso'), null);
     $('#detalle').textContent = 'No se ha podido abrir el juego';
-    $('#error').textContent = e instanceof TypeError ? 'El hub se ha cerrado. Vuelve a abrir Jugar.bat.' : e.message;
+    $('#error').textContent = e instanceof TypeError ? 'No se encuentra el hub. Comprueba que sigue abierto en el PC.' : e.message;
     $('#error').hidden = $('#botones').hidden = false;
   }
 }
